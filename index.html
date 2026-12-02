@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090914">
+<title>D4RX-TRACK</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#090914;
+  color:#f5f5ff;
+  font-family:Arial,sans-serif;
+  padding:20px;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:28px;
+}
+.logo{font-size:25px;font-weight:800;letter-spacing:1px}
+.logo span{color:#a78bfa}
+.tag{color:#aaa;font-size:12px}
+h1{font-size:27px;margin-bottom:8px}
+.muted{color:#9292aa;font-size:14px}
+.card{
+  background:#151526;
+  border:1px solid #292940;
+  border-radius:17px;
+  padding:18px;
+  margin-top:17px;
+}
+.section-title{font-size:17px;font-weight:bold}
+.progress{
+  height:9px;
+  background:#292940;
+  border-radius:20px;
+  margin-top:15px;
+  overflow:hidden;
+}
+#bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#8b5cf6,#38bdf8);
+  transition:.3s;
+}
+.stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:18px;
+}
+.stat{
+  background:#151526;
+  border:1px solid #292940;
+  padding:16px;
+  border-radius:15px;
+}
+.stat strong{font-size:25px;display:block;margin-bottom:5px}
+.stat small{color:#9999b3}
+.habit{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 0;
+  border-bottom:1px solid #292940;
+}
+.habit:last-child{border:0}
+.habit button{
+  background:#292044;
+  color:#c4b5fd;
+  border:1px solid #7252ba;
+  padding:9px 13px;
+  border-radius:9px;
+}
+.habit button.done{
+  background:#164b3b;
+  color:#86efac;
+  border-color:#267d5a;
+}
+input{
+  background:#0c0c19;
+  border:1px solid #393952;
+  color:white;
+  padding:13px;
+  border-radius:10px;
+  width:100%;
+  margin-top:12px;
+  outline:none;
+}
+.add{
+  background:#8255ed;
+  color:white;
+  border:0;
+  padding:12px;
+  border-radius:10px;
+  margin-top:10px;
+  width:100%;
+  font-weight:bold;
+}
+nav{
+  display:flex;
+  justify-content:space-around;
+  background:#171729;
+  border-radius:14px;
+  padding:16px 5px;
+  margin-top:20px;
+  color:#b9a5f8;
+  font-size:12px;
+}
+footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">D4RX<span>-TRACK</span></div>
+  <div class="tag">YOUR LIFE SYSTEM</div>
+</header>
+
+<h1 id="greeting">Welcome back.</h1>
+<p class="muted" id="date"></p>
+
+<div class="card">
+  <div class="section-title">Today's Progress</div>
+  <h1 id="percent" style="margin-top:15px">0%</h1>
+  <p class="muted">Keep moving forward.</p>
+  <div class="progress"><div id="bar"></div></div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <strong id="completed">0</strong>
+    <small>Habits completed</small>
+  </div>
+  <div class="stat">
+    <strong id="total">0</strong>
+    <small>Total habits</small>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">Daily Habits</div>
+  <div id="habits"></div>
+  <input id="newHabit" placeholder="Enter a new habit...">
+  <button class="add" onclick="addHabit()">+ Add Habit</button>
+</div>
+
+<div class="card">
+  <div class="section-title">Your Mission</div>
+  <p class="muted" style="margin-top:12px">
+    Discipline is built through small actions repeated every day.
+  </p>
+</div>
+
+<nav>
+  <span>⌂ HOME</span>
+  <span>✓ HABITS</span>
+  <span>▤ STUDY</span>
+  <span>◷ FOCUS</span>
+</nav>
+
+<footer>D4RX-TRACK • BUILD YOUR CONSISTENCY</footer>
+
+<script>
+const defaultHabits = [
+  "Wake up on time",
+  "Make my bed",
+  "Complete my study",
+  "Exercise",
+  "Drink enough water",
+  "Avoid mindless scrolling",
+  "Sleep on time"
+];
+
+let habits = JSON.parse(localStorage.getItem("d4rxHabits") || "null") || defaultHabits.map(name => ({name,done:false}));
+
+function save(){
+  localStorage.setItem("d4rxHabits",JSON.stringify(habits));
+}
+
+function render(){
+  const list=document.getElementById("habits");
+  list.innerHTML="";
+  habits.forEach((habit,i)=>{
+    const row=document.createElement("div");
+    row.className="habit";
+    const name=document.createElement("span");
+    name.textContent=habit.name;
+    const btn=document.createElement("button");
+    btn.textContent=habit.done?"✓ Done":"Complete";
+    if(habit.done)btn.className="done";
+    btn.onclick=()=>{
+      habits[i].done=!habits[i].done;
+      save();
+      render();
+    };
+    row.append(name,btn);
+    list.appendChild(row);
+  });
+  const done=habits.filter(h=>h.done).length;
+  const percent=habits.length?Math.round(done/habits.length*100):0;
+  document.getElementById("percent").textContent=percent+"%";
+  document.getElementById("bar").style.width=percent+"%";
+  document.getElementById("completed").textContent=done;
+  document.getElementById("total").textContent=habits.length;
+}
+
+function addHabit(){
+  const input=document.getElementById("newHabit");
+  const name=input.value.trim();
+  if(!name)return;
+  habits.push({name,done:false});
+  input.value="";
+  save();
+  render();
+}
+
+document.getElementById("date").textContent=
+new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+document.getElementById("greeting").textContent=
+"Welcome back.";
+
+render();
+</script>
+
+</body>
+</html>
+
